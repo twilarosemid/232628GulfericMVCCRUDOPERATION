@@ -1,0 +1,239 @@
+﻿@model dynamic
+
+@{
+    ViewBag.Title = "Statistics";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* --- Styles to match Soft UI aesthetic --- */
+    :root {
+        --primary-color: #5b54fa;
+        --success-color: #2ecc71;
+        --warning-color: #f39c12;
+        --info-color: #3498db;
+        --danger-color: #e74c3c;
+        --text-color: #333;
+        --light-text: #777;
+        --card-color: #ffffff;
+        --bg-color: #e9eef6;
+    }
+
+    /* 1. Page Container & Global Text */
+    .container-fluid {
+        background-color: var(--bg-color);
+        padding-top: 30px;
+        padding-bottom: 50px;
+    }
+
+    /* 2. Gradient Header (Matching other Index Views) */
+    .modern-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 40px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        color: white;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+        .modern-header h2 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 32px;
+            color: white !important;
+        }
+
+    /* 3. Card Styling (Charts and Report Links) */
+    .modern-card {
+        border: none;
+        border-radius: 18px;
+        background: var(--card-color);
+        /* Soft Shadow effect */
+        box-shadow: 6px 6px 20px rgba(174, 174, 192, 0.3), -6px -6px 20px rgba(255, 255, 255, 0.8);
+        transition: transform 0.3s ease-in-out;
+        overflow: hidden;
+    }
+
+        .modern-card:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 4. Chart Card Headers */
+        .modern-card .card-header {
+            background: var(--bg-color) !important; /* Soft header background */
+            color: var(--text-color) !important;
+            border-bottom: 1px solid #ddd;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border-radius: 18px 18px 0 0;
+            padding: 15px 20px;
+        }
+
+    /* 5. QUICK ACCESS CARD STYLE (Charts use .modern-card, Reports use .quick-access-card) */
+    .quick-access-card .card-header {
+        background: var(--bg-color) !important; /* Soft header background */
+        color: var(--text-color) !important;
+        border-bottom: 1px solid #ddd;
+        font-weight: 600;
+        font-size: 1.1rem;
+        border-radius: 18px 18px 0 0;
+        padding: 15px 20px;
+    }
+
+    .quick-access-card .card-body {
+        /* This style is implicitly what makes the buttons spread out in the Dashboard */
+        /* You must ensure the Bootstrap default display:flex and gap is working here */
+        padding: 20px;
+    }
+
+
+    /* 6. Button Styling (UNIFIED - Reusing btn-lg style for reports) */
+    .btn-lg {
+        padding: 12px 25px; /* Large padding */
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 10px;
+        border: none;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        color: white;
+        /* Re-introduce margin-right for compatibility if gap fails */
+        margin-right: 15px;
+    }
+
+    /* Primary Button Styles */
+    .btn-primary {
+        background-color: var(--primary-color) !important;
+        box-shadow: 0 4px 10px rgba(91, 84, 250, 0.3);
+    }
+
+    .btn-success {
+        background-color: var(--success-color) !important;
+        box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
+    }
+
+    .btn-warning {
+        background-color: var(--warning-color) !important;
+        box-shadow: 0 4px 10px rgba(243, 156, 18, 0.3);
+    }
+
+    .btn-lg:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+        color: white;
+    }
+</style>
+
+<div class="container-fluid mt-4">
+    <div class="modern-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2>📈 Student Statistics</h2>
+            <p style="margin: 0; opacity: 0.9;">Visual breakdown of enrollment data</p>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="modern-card">
+                <div class="card-header">
+                    <h5>Students Per Course (%)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="courseChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="modern-card">
+                <div class="card-header">
+                    <h5>Gender Distribution (%)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="genderChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card quick-access-card">
+                <div class="card-header">
+                    <h5>Other Reports</h5>
+                </div>
+                <div class="card-body">
+                    <a href="@Url.Action("AllStudents")" class="btn btn-primary btn-lg">
+                        📋 All Students
+                    </a>
+                    <a href="@Url.Action("StudentsByCourse")" class="btn btn-success btn-lg">
+                        📚 Students by Course
+                    </a>
+                    <a href="@Url.Action("BirthdayCelebrants")" class="btn btn-warning btn-lg">
+                        🎂 Birthday Celebrants
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Use consistent colors that match the primary theme colors if possible
+        const CHART_COLORS = {
+            primary: '#5b54fa',
+            success: '#2ecc71',
+            info: '#3498db',
+            warning: '#f39c12',
+            danger: '#e74c3c'
+        };
+
+        // Course Chart
+        var courseCtx = document.getElementById('courseChart').getContext('2d');
+        var courseChart = new Chart(courseCtx, {
+            type: 'pie',
+            data: {
+                labels: [@Html.Raw(ViewBag.CourseLabels)],
+                datasets: [{
+                    data: [@Html.Raw(ViewBag.CourseData)],
+                    backgroundColor: [
+                        CHART_COLORS.primary, CHART_COLORS.success, CHART_COLORS.info, CHART_COLORS.warning, CHART_COLORS.danger
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    title: {
+                        display: true,
+                        text: 'Total Students: @ViewBag.TotalStudents'
+                    }
+                }
+            }
+        });
+
+        // Gender Chart
+        var genderCtx = document.getElementById('genderChart').getContext('2d');
+        var genderChart = new Chart(genderCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Male (@ViewBag.MalePercentage%)', 'Female (@ViewBag.FemalePercentage%)'],
+                datasets: [{
+                    // Using our theme colors for Male/Female distinction
+                    data: [@ViewBag.MalePercentage, @ViewBag.FemalePercentage],
+                    backgroundColor: [CHART_COLORS.info, CHART_COLORS.danger]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    </script>
+}

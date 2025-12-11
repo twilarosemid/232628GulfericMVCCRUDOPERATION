@@ -1,0 +1,218 @@
+﻿@{
+    ViewBag.Title = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* --- Dashboard Custom Styles for Soft UI Look --- */
+    :root {
+        --primary-color: #5b54fa; /* Primary blue/purple for accents */
+        --success-color: #27ae60;
+        --info-color: #3498db;
+        --warning-color: #f39c12;
+        --text-color: #333;
+        --light-text: #777;
+        --card-color: #ffffff;
+        --bg-color: #e9eef6;
+    }
+
+    /* --- ADDED: Modern Header Styles --- */
+    .modern-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 40px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        color: white;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        margin-left: 15px; /* Adjusting margin for container-fluid padding */
+        margin-right: 15px;
+    }
+
+        .modern-header h2 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 32px;
+            color: white !important;
+        }
+
+    /* Override Bootstrap background for a softer look */
+    .bg-primary {
+        background-color: var(--primary-color) !important;
+    }
+
+    .bg-success {
+        background-color: var(--success-color) !important;
+    }
+
+    .bg-info {
+        background-color: var(--info-color) !important;
+    }
+
+    .bg-warning {
+        background-color: var(--warning-color) !important;
+    }
+
+    .container-fluid {
+        background-color: var(--bg-color); /* Matches the login page background */
+        min-height: calc(100vh - 56px); /* Adjust based on your _Layout header height */
+        padding-top: 30px;
+    }
+
+    /* REMOVED: No longer needed as the header is styled globally */
+    /* h2.mb-4 {
+        color: var(--text-color);
+        font-weight: 700;
+        margin-left: 15px;
+    } */
+
+    /* 1. Statistic Card Modernization */
+    .card {
+        border: none;
+        border-radius: 18px;
+        background: var(--card-color);
+        padding: 10px;
+        /* Soft Shadow effect matching the login card */
+        box-shadow: 6px 6px 20px rgba(174, 174, 192, 0.3), -6px -6px 20px rgba(255, 255, 255, 0.8);
+        transition: transform 0.3s ease-in-out;
+        overflow: hidden; /* For inner styling */
+    }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 10px 10px 30px rgba(174, 174, 192, 0.5), -10px -10px 30px rgba(255, 255, 255, 0.5);
+        }
+
+    /* Inner Card Styling - making it colorful and modern */
+    .dashboard-stat-card {
+        color: white; /* Default text color for stats */
+        border-radius: 12px;
+        padding: 20px;
+        position: relative;
+        z-index: 1;
+        transition: all 0.3s;
+    }
+
+        .dashboard-stat-card h5 {
+            font-weight: 500;
+            opacity: 0.8;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .dashboard-stat-card h2 {
+            font-weight: 700;
+            font-size: 2.2rem;
+            margin-top: 5px;
+        }
+
+    /* 2. Quick Access Card Modernization */
+    .quick-access-card .card-header {
+        background: var(--bg-color) !important; /* Soft header background */
+        color: var(--text-color) !important;
+        border-bottom: 1px solid #ddd;
+        font-weight: 600;
+        font-size: 1.1rem;
+        border-radius: 18px 18px 0 0;
+        padding: 15px 20px;
+    }
+
+    /* 3. Button Modernization (Matching Login Button) */
+    .btn-lg {
+        padding: 12px 25px;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 10px; /* Matching login button radius */
+        border: none;
+        transition: all 0.3s ease;
+        margin-right: 15px !important; /* Spacing between buttons */
+    }
+
+    /* Primary Button Gradient */
+    .btn-primary {
+        background: var(--primary-color);
+        box-shadow: 0 4px 10px rgba(91, 84, 250, 0.3);
+    }
+
+    .btn-success {
+        background: var(--success-color);
+        box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3);
+    }
+
+    .btn-info {
+        background: var(--info-color);
+        box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+    }
+
+    .btn-lg:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+    }
+</style>
+
+<div class="container-fluid pt-4">
+    <div class="modern-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2>📊 Dashboard</h2>
+            <p style="margin: 0; opacity: 0.9;">Overview of Student Management System Statistics</p>
+        </div>
+    </div>
+
+    <div class="row" style="padding: 0 15px;">
+        <div class="col-md-3">
+            <div class="card mb-3">
+                <div class="dashboard-stat-card bg-primary">
+                    <h5 class="card-title">Total Students</h5>
+                    <h2>@ViewBag.TotalStudents</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card mb-3">
+                <div class="dashboard-stat-card bg-success">
+                    <h5 class="card-title">Total Courses</h5>
+                    <h2>@ViewBag.TotalCourses</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card mb-3">
+                <div class="dashboard-stat-card bg-info">
+                    <h5 class="card-title">Male Students</h5>
+                    <h2>@ViewBag.MaleStudents</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card mb-3">
+                <div class="dashboard-stat-card bg-warning">
+                    <h5 class="card-title">Female Students</h5>
+                    <h2>@ViewBag.FemaleStudents</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4" style="padding: 0 15px;">
+        <div class="col-md-12">
+            <div class="card quick-access-card">
+                <div class="card-header">
+                    <h5>Quick Access</h5>
+                </div>
+                <div class="card-body">
+                    <a href="@Url.Action("Index", "_232628GulfericSTUDENT")" class="btn btn-primary btn-lg">
+                        👨‍🎓 Manage Students
+                    </a>
+                    <a href="@Url.Action("Index", "_232628GulfericCOURSE")" class="btn btn-success btn-lg">
+                        📚 Manage Courses
+                    </a>
+                    <a href="@Url.Action("Statistics", "_232628GulfericREPORT")" class="btn btn-info btn-lg">
+                        📈 View Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

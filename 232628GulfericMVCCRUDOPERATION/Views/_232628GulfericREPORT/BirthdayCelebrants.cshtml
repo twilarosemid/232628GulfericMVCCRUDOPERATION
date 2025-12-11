@@ -1,0 +1,215 @@
+﻿@model IEnumerable<_232628GulfericMVCCRUDOPERATION.Models._232628GulfericSTUDENTMODEL>
+@using System.Linq
+
+@{
+    ViewBag.Title = "Birthday Celebrants";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* --- Styles for Report View Consistency --- */
+
+    .container-fluid {
+        background-color: #e9eef6;
+        padding-bottom: 50px;
+    }
+
+    .text-center {
+        text-align: center !important;
+    }
+
+    /* --- Primary Styles (Matching other views) --- */
+    .modern-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 40px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        color: white;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+        .modern-header h2 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 32px;
+            color: white !important;
+        }
+
+    .btn-action-back {
+        background: white;
+        color: #667eea;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        text-decoration: none;
+    }
+
+        .btn-action-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            color: #667eea;
+            text-decoration: none;
+        }
+
+    .modern-card {
+        background: white;
+        border-radius: 18px;
+        padding: 0;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        border: 1px solid #f0f0f0;
+        overflow: hidden;
+    }
+
+    .modern-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+    }
+
+        .modern-table thead {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .modern-table th {
+            padding: 16px;
+            font-weight: 600;
+            color: #495057;
+            border: none;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .modern-table td {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        .modern-table tbody tr {
+            transition: all 0.3s;
+        }
+
+            .modern-table tbody tr:hover {
+                background: #f8f9fa;
+            }
+
+    .student-id {
+        font-weight: 700;
+        color: #667eea;
+    }
+
+    /* Filter Styling */
+    .filter-panel {
+        background: white;
+        padding: 20px 30px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+        .filter-panel label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .filter-panel select {
+            border-radius: 8px;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            background: #f8f8f8;
+            transition: border-color 0.2s;
+            min-width: 150px;
+        }
+
+            .filter-panel select:focus {
+                border-color: #667eea;
+                outline: none;
+            }
+</style>
+
+<div class="container-fluid mt-4">
+    <div class="modern-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2>🎂 Birthday Celebrants</h2>
+            <p style="margin: 0; opacity: 0.9;">Viewing birthdays for: @ViewBag.MonthName</p>
+        </div>
+        <a href="@Url.Action("Statistics", "_232628GulfericREPORT")" class="btn-action-back">
+            <i class="fa fa-arrow-left"></i> Go Back to Statistics
+        </a>
+    </div>
+
+    @using (Html.BeginForm("BirthdayCelebrants", "_232628GulfericREPORT", FormMethod.Get, new { @class = "filter-panel" }))
+    {
+        <label for="month">Filter Month:</label>
+        @Html.DropDownList("month",
+            Enumerable.Range(1, 12).Select(i => new SelectListItem
+            {
+                Value = i.ToString(),
+                Text = new DateTime(2000, i, 1).ToString("MMMM"),
+                Selected = i == (int)ViewBag.SelectedMonth
+            }),
+            new { @class = "form-control", onchange = "this.form.submit();" })
+    }
+
+
+    <div class="modern-card">
+        <table class="modern-table table">
+            <thead>
+                <tr>
+                    <th style="width: 5%">ID</th>
+                    <th style="width: 20%">Birthday</th>
+                    <th style="width: 25%">First Name</th>
+                    <th style="width: 25%">Last Name</th>
+                    <th style="width: 10%">Gender</th>
+                    <th style="width: 15%">Course</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><span class="student-id">#@item.STUDENTID</span></td>
+                            <td>
+                                <strong>@item.BDAY.ToString("MMMM dd")</strong>
+                                <span style="font-size: 0.8em; color: #aaa;">(@item.BDAY.Year)</span>
+                            </td>
+                            <td>@item.FNAME</td>
+                            <td>@item.LNAME</td>
+                            <td>@item.GENDER</td>
+                            <td>@(item.Course?.DESCRIPTION ?? "N/A")</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center" style="padding: 40px;">
+                            <div style="opacity: 0.5;">
+                                <h4>🥳 No Celebrants Found</h4>
+                                <p>No students have a birthday in @ViewBag.MonthName.</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // No specific Chart.js scripts needed here.
+    </script>
+}
